@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+build-*/
+out/
+
+# Local notes, reference papers, and vendored dependencies
+docs/
+papers/
+third_party/
+imgui.ini
+
+# Generated / binary files
+*.obj
+*.ppm
+*.o
+*.a
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
