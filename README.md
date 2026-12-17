@@ -12,22 +12,34 @@ The system combines direct manipulation of facial blendshapes with non-linear de
 
 ## Method Overview
 
-Given a neutral face mesh $\mathbf{x}_0 \in \mathbb{R}^{3N}$, blendshape delta matrix $\mathbf{B} \in \mathbb{R}^{3N \times M}$ (columns $= \mathbf{x}_i - \mathbf{x}_0$), and weights $\mathbf{w} \in [0, 1]^M$:
+Given a neutral face mesh $`\mathbf{x}_0 \in \mathbb{R}^{3N}`$, blendshape delta matrix $`\mathbf{B} \in \mathbb{R}^{3N \times M}`$ (columns $`= \mathbf{x}_i - \mathbf{x}_0`$), and weights $`\mathbf{w} \in [0, 1]^M`$:
 
 1. **Step 1 — Direct Manipulation Weights (EG 2022 Eq. 2)**
-   Given pinned vertex displacements $\mathbf{m}$ from the neutral pose and previous-frame weights $\mathbf{w}_0$:
-   $$\mathbf{w}^* = \arg\min_{0 \le \mathbf{w} \le 1} \|\bar{\mathbf{B}}\mathbf{w} - \mathbf{m}\|_2^2 + \alpha \|\mathbf{w} - \mathbf{w}_0\|_2^2 + \mu \|\mathbf{w}\|_2^2, \qquad (\alpha = 0.1,\; \mu = 0.001)$$
-   Solved via an unconstrained $\mathrm{LDL}^\top$ fast path and projected Gauss–Seidel for the box constraints $0 \le \mathbf{w} \le 1$.
+   Given pinned vertex displacements $`\mathbf{m}`$ from the neutral pose and previous-frame weights $`\mathbf{w}_0`$:
+
+   ```math
+   \mathbf{w}^* = \arg\min_{0 \le \mathbf{w} \le 1} \lVert \bar{\mathbf{B}}\mathbf{w} - \mathbf{m} \rVert_2^2 + \alpha \lVert \mathbf{w} - \mathbf{w}_0 \rVert_2^2 + \mu \lVert \mathbf{w} \rVert_2^2, \qquad (\alpha = 0.1,\; \mu = 0.001)
+   ```
+
+   Solved via an unconstrained $`\mathrm{LDL}^\top`$ fast path and projected Gauss–Seidel for the box constraints $`0 \le \mathbf{w} \le 1`$.
 
 2. **Step 2 — Non-linear Feature-Space Reconstruction (EG 2022 Eq. 3–5)**
-   Each triangle's deformation gradient relative to neutral (using the perpendicular 4th-vertex augmentation) is polar-decomposed into rotation and stretch/shear ($\mathbf{A}_{ij} = \mathbf{R}_{ij}\mathbf{S}_{ij}$), and precomputed as $\{\log \mathbf{R}_{ij};\, \mathbf{S}_{ij} - \mathbf{I}\}$. At runtime, per-triangle target deformation gradients are blended non-linearly:
-   $$\mathbf{T}_j(\mathbf{w}) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\bar{w}\mathbf{I} + \sum_{i=1}^{M} w_i \mathbf{S}_{ij}\right) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\mathbf{I} + \sum_{i=1}^{M} w_i (\mathbf{S}_{ij} - \mathbf{I})\right)$$
-   with $\bar{w} = 1 - \sum_{i=1}^M w_i$. Unlike iterative joint solvers, the final mesh vertices $\mathbf{x}^*$ are reconstructed in a **single linear solve**:
-   $$\mathbf{x}^* = \arg\min_{\mathbf{x}} \|\mathbf{G}\mathbf{x} - \mathbf{T}(\mathbf{w})\|_2^2 \quad \text{s.t.} \quad \mathbf{C}\mathbf{x} = \mathbf{b}$$
-   Because each triangle's augmented 4th vertex is unconstrained and orthogonal to the neutral triangle plane, its analytic Schur complement reduces the system to a single separable **$N \times N$ sparse Cholesky (`SimplicialLLT`)** factorization reused across all frames, with triangle area weighting $\omega_j = A_j / A_{\text{median}}$ preserving exact example reproduction while stabilizing near-degenerate mouth-corner triangles.
+   Each triangle's deformation gradient relative to neutral (using the perpendicular 4th-vertex augmentation) is polar-decomposed into rotation and stretch/shear ($`\mathbf{A}_{ij} = \mathbf{R}_{ij}\mathbf{S}_{ij}`$), and precomputed as $`\{\log \mathbf{R}_{ij};\, \mathbf{S}_{ij} - \mathbf{I}\}`$. At runtime, per-triangle target deformation gradients are blended non-linearly:
+
+   ```math
+   \mathbf{T}_j(\mathbf{w}) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\bar{w}\mathbf{I} + \sum_{i=1}^{M} w_i \mathbf{S}_{ij}\right) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\mathbf{I} + \sum_{i=1}^{M} w_i (\mathbf{S}_{ij} - \mathbf{I})\right)
+   ```
+
+   with $`\bar{w} = 1 - \sum_{i=1}^M w_i`$. Unlike iterative joint solvers, the final mesh vertices $`\mathbf{x}^*`$ are reconstructed in a **single linear solve**:
+
+   ```math
+   \mathbf{x}^* = \arg\min_{\mathbf{x}} \lVert \mathbf{G}\mathbf{x} - \mathbf{T}(\mathbf{w}) \rVert_2^2 \quad \text{s.t.} \quad \mathbf{C}\mathbf{x} = \mathbf{b}
+   ```
+
+   Because each triangle's augmented 4th vertex is unconstrained and orthogonal to the neutral triangle plane, its analytic Schur complement reduces the system to a single separable $`N \times N`$ **sparse Cholesky (`SimplicialLLT`)** factorization reused across all frames, with triangle area weighting $`\omega_j = A_j / A_{\text{median}}`$ preserving exact example reproduction while stabilizing near-degenerate mouth-corner triangles.
 
 3. **Lip-Region BVH Self-Collision Handling (EG 2022 Sec. 3, Fig. 1)**
-   After the first Eq. (5) solve, an AABB BVH (`src/bvh.h`) detects newly penetrating non-adjacent triangle pairs in the lip region. Collided vertices $\{x_i\}$ are constrained to their linear blendshape positions $\{x_i = (\mathbf{x}_0 + \mathbf{B}\mathbf{w})_i\}$ in Eq. (5) and resolved via a second pass reusing the pre-analyzed Cholesky sparsity pattern.
+   After the first Eq. (5) solve, an AABB BVH (`src/bvh.h`) detects newly penetrating non-adjacent triangle pairs in the lip region. Collided vertices $`\{x_i\}`$ are constrained to their linear blendshape positions $`\{x_i = (\mathbf{x}_0 + \mathbf{B}\mathbf{w})_i\}`$ in Eq. (5) and resolved via a second pass reusing the pre-analyzed Cholesky sparsity pattern.
 
 ---
 
@@ -51,7 +63,7 @@ Given a neutral face mesh $\mathbf{x}_0 \in \mathbb{R}^{3N}$, blendshape delta m
 
 ## Requirements & Build
 
-- CMake $\ge 3.20$, C++17 compiler
+- CMake ≥ 3.20, C++17 compiler
 - Eigen 3.3+ (auto-detected via `find_package(Eigen3)`, local `third_party/eigen` if present, or fetched via `FetchContent`)
 - For the interactive viewer (`-DNLBS_VIEWER=ON`): OpenGL 3.3+, GLEW, `pkg-config`, and internet access on first configure if GLFW 3.4 / Dear ImGui `v1.93.1-docking` are fetched via `FetchContent`
 
@@ -96,10 +108,10 @@ Expects a dataset directory prepared as above (or following the [ICT-FaceKit](ht
 - **Left-drag** on confirmed pin: direct manipulation in camera image plane
 - **Right-drag**: orbit camera · **Scroll wheel**: zoom · **`R`**: reset camera · **`Z`**: zero weights
 - **Solver parameters (Eq. 2 & 5)** panel:
-  - `beta (pin)`: Eq. (5) pin constraint weight ($\beta$)
+  - `beta (pin)`: Eq. (5) pin constraint weight ($`\beta`$)
   - `Resolve lip collisions (Eq. 5 BVH)`: toggle BVH self-collision pass
   - `Exact collision equality (Dirichlet)` / `beta_col` / `col eps`: switch between exact equality constraints and soft penalty weight
-  - `Lip linear blend (526 verts)` / `lip weight (x1000)`: optional fixed 526-vertex lip soft linear-blend constraint ($\lambda = 1000 \cdot w_{\text{lip}}$)
+  - `Lip linear blend (526 verts)` / `lip weight (x1000)`: optional fixed 526-vertex lip soft linear-blend constraint ($`\lambda = 1000 \cdot w_{\text{lip}}`$)
   - `alpha (Eq. 2)`, `mu (Eq. 2)`: direct-manipulation temporal inertia and weight regularization
 
 ---
