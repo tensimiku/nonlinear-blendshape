@@ -44,6 +44,18 @@ class NLBlendshape {
   int numCollisionTris() const { return static_cast<int>(collision_tris_.size()); }
   const std::vector<int>& collisionTris() const { return collision_tris_; }
 
+  // --- step 2c: fixed-vertex linear blendshape soft constraints (legacy 526-vert lip mask) ---
+  // Adds weight * sum_{v in verts} ||x_v - (x_0 + B w)_v||^2 directly into H_ (cached LLT).
+  static const std::vector<int>& legacyIctLipVerts();
+  void setLinearBlendVerts(const std::vector<int>& verts);
+  void setLinearBlend(bool enabled, double weight);
+  void setLinearBlendEnabled(bool enabled);
+  void setLinearBlendWeight(double weight);
+  bool linearBlendEnabled() const { return linear_blend_enabled_; }
+  double linearBlendWeight() const { return linear_blend_weight_; }
+  int numLinearBlendVerts() const { return static_cast<int>(linear_blend_verts_.size()); }
+  const std::vector<int>& linearBlendVerts() const { return linear_blend_verts_; }
+
   // blendshape targets as 3N x M matrix B (columns = target - neutral)
   const Eigen::MatrixXd& B() const { return B_; }
   const TriMesh& mesh() const { return neutral_; }
@@ -115,6 +127,12 @@ class NLBlendshape {
   mutable int last_collided_verts_ = 0;
   mutable int last_collided_pairs_ = 0;
   mutable Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> col_llt_;
+
+  // Fixed-vertex soft linear-blend constraints (e.g., legacy 526 ICT mouth/lip vertices)
+  std::vector<int> linear_blend_verts_;
+  std::vector<int> active_linear_blend_verts_;  // deduplicated, in-range, non-pinned subset
+  bool linear_blend_enabled_ = false;
+  double linear_blend_weight_ = 1000.0;         // legacy 1000 * linear_weight (default 1.0 -> 1000)
 
   std::shared_ptr<Eigen::SimplicialLLT<Eigen::SparseMatrix<double>>> llt_;
   bool has_factor_ = false;

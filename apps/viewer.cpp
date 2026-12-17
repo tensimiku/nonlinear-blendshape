@@ -561,6 +561,8 @@ int main(int argc, char** argv) {
   float beta_col = 1000.0f;                     // Eq. (5) soft collision weight beta_col
   bool col_hard = true;                         // true: exact Dirichlet; false: soft beta_col
   float col_eps = 0.0f;                         // 0: exact penetration; >0: distance threshold
+  bool lip_lin_blend = false;                   // Legacy 526-vert lip linear-blend soft constraint
+  float lip_lin_weight = 1.0f;                  // Legacy slider [0..1] (up to 10.0), scaled by 1000
   float dm_alpha = 0.1f;                        // Eq. (2) temporal inertia weight
   float dm_mu = 0.001f;                         // Eq. (2) weight regularization
   bool pins_topology_dirty = false;
@@ -950,6 +952,24 @@ int main(int argc, char** argv) {
         model.setCollisionHandling(resolve_collisions, double(col_eps), double(beta_col), col_hard);
         dirty = true;
       }
+      if (model.numLinearBlendVerts() > 0) {
+        char lip_label[64];
+        std::snprintf(lip_label, sizeof(lip_label), "Lip linear blend (%d verts)",
+                      model.numLinearBlendVerts());
+        bool lip_changed = ImGui::Checkbox(lip_label, &lip_lin_blend);
+        if (lip_lin_blend) {
+          if (ImGui::SliderFloat("lip weight (x1000)", &lip_lin_weight, 0.0f, 10.0f, "%.3f",
+                                 ImGuiSliderFlags_Logarithmic)) {
+            lip_changed = true;
+          }
+          ImGui::TextDisabled("  lambda = %.1f (legacy 0..1 -> 0..1000)",
+                              double(lip_lin_weight) * 1000.0);
+        }
+        if (lip_changed) {
+          model.setLinearBlend(lip_lin_blend, double(lip_lin_weight) * 1000.0);
+          dirty = true;
+        }
+      }
       if (ImGui::SliderFloat("alpha (Eq.2)", &dm_alpha, 0.0f, 2.0f, "%.3f")) {
         if (pins_active && !pin_vids.empty()) dirty = true;
       }
@@ -962,10 +982,13 @@ int main(int argc, char** argv) {
         beta_col = 1000.0f;
         col_hard = true;
         col_eps = 0.0f;
+        lip_lin_blend = false;
+        lip_lin_weight = 1.0f;
         dm_alpha = 0.1f;
         dm_mu = 0.001f;
         model.setPinBeta(double(beta_pin));
         model.setCollisionHandling(resolve_collisions, double(col_eps), double(beta_col), col_hard);
+        model.setLinearBlend(false, 1000.0);
         dirty = true;
       }
     }

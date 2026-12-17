@@ -486,6 +486,43 @@ int main(int argc, char** argv) {
       std::printf("stress soft beta_col=%7.1f | rem_pairs=%3d, |v6205-lin|=%.4f\n", bc,
                   count_filtered_pairs(x_soft), (x_soft.col(6205) - x_lin.col(6205)).norm());
     }
+
+    // 11. Legacy 526-vertex lip linear blendshape soft constraint (GraphicsViewer iksolver.cpp v0)
+    model.setCollisionHandling(false);
+    model.setLinearBlend(true, 1000.0);
+    {
+      const double rms0_lb = vertexRms(model.nonlinear(Eigen::VectorXd::Zero(M)), neutral.V);
+      double worst_lb = 0.0;
+      for (int i = 0; i < M; ++i) {
+        Eigen::VectorXd e = Eigen::VectorXd::Zero(M);
+        e(i) = 1.0;
+        worst_lb = std::max(worst_lb, vertexRms(model.nonlinear(e), targets[i]));
+      }
+      const double rms_puck_lb = vertexRms(model.linear(wp), model.nonlinear(wp));
+      std::printf(
+          "lip526 (lambda=1000): NL(0)=%.8f, max_NL(e_i)=%.8f, mouthPucker t=0.5 lin-vs-nl=%.4f\n",
+          rms0_lb, worst_lb, rms_puck_lb);
+
+      for (double lw : {0.1, 0.5, 1.0, 10.0}) {
+        const double lambda = 1000.0 * lw;
+        model.setLinearBlend(true, lambda);
+        auto a_lb = std::chrono::steady_clock::now();
+        Eigen::MatrixXd x_lb;
+        for (int it = 0; it < 20; ++it) x_lb = model.nonlinear(w_stress);
+        auto b_lb = std::chrono::steady_clock::now();
+        const double ms_lb = std::chrono::duration<double, std::milli>(b_lb - a_lb).count() / 20.0;
+        const int pairs_lb = count_filtered_pairs(x_lb);
+        const AreaStats st_lb = computeAreaStats(neutral, x_lb);
+        std::printf(
+            "stress lip526 lw=%4.1f (lambda=%7.1f): %.2f ms, rem_pairs=%3d, "
+            "area min=%.3f max_reg=%.2f max_all=%.2f coll=%d, |v6205-lin|=%.4f, a11971=%.4f\n",
+            lw, lambda, ms_lb, pairs_lb, st_lb.min_ratio, st_lb.max_ratio_reg,
+            st_lb.max_ratio_all, st_lb.collapsed, (x_lb.col(6205) - x_lin.col(6205)).norm(),
+            area11971(x_lb));
+        if (lw == 1.0) saveMesh(out + "/stress_734_nl_lip526_w1000.obj", x_lb);
+      }
+    }
+    model.setLinearBlend(false, 1000.0);
     model.setCollisionHandling(true);
 
     saveMesh(out + "/stress_734_lin.obj", x_lin);

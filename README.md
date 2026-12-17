@@ -65,9 +65,72 @@ cmake --build build-viewer
 
 ---
 
+## Dataset Preparation (ICT-FaceKit)
+
+Clone the official [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit) repository:
+
+```bash
+git clone https://github.com/USC-ICT/ICT-FaceKit.git
+```
+
+`ICT-FaceKit/FaceXModel/` ships full-head quad meshes (26,719 vertices including back-of-head, eyes, teeth, and inner mouth), whereas this codebase operates on the triangulated **facial mask ("narrow face area")**:
+- First **6,706 vertices** (`verts[:6706]`, 1-based `1..6706`)
+- First **6,560 quad faces** (`faces[:6560]`), triangulated as `(v0, v1, v2)` and `(v0, v2, v3)` → **13,120 triangles**
+
+Extract the facial-mask subset using Python 3:
+
+```python
+# extract_ict_face_mask.py
+import pathlib, sys
+
+src = pathlib.Path(sys.argv[1])  # e.g., ICT-FaceKit/FaceXModel
+dst = pathlib.Path(sys.argv[2])  # e.g., ict_face_only
+(dst / "shapes").mkdir(parents=True, exist_ok=True)
+
+N_VERTS, N_FACES = 6706, 6560
+
+def extract_obj(in_path: pathlib.Path, out_path: pathlib.Path):
+    verts, tris = [], []
+    with in_path.open() as f:
+        for line in f:
+            if line.startswith("v ") and len(verts) < N_VERTS:
+                verts.append(line.strip())
+            elif line.startswith("f ") and len(tris) < N_FACES * 2:
+                idx = [int(tok.split("/")[0]) for tok in line.split()[1:]]
+                for k in range(1, len(idx) - 1):
+                    tris.append(f"f {idx[0]} {idx[k]} {idx[k + 1]}")
+    assert len(verts) == N_VERTS and len(tris) == N_FACES * 2, (in_path, len(verts), len(tris))
+    out_path.write_text("\n".join(verts + tris) + "\n")
+
+extract_obj(src / "generic_neutral_mesh.obj", dst / "generic_neutral_mesh.obj")
+
+shapes_src = (src / "shapes") if (src / "shapes").is_dir() else src
+for p in sorted(shapes_src.glob("*.obj")):
+    if p.name == "generic_neutral_mesh.obj" or p.name.startswith("identity"):
+        continue
+    extract_obj(p, dst / "shapes" / p.name)
+```
+
+```bash
+python3 extract_ict_face_mask.py ICT-FaceKit/FaceXModel ict_face_only
+```
+
+This creates the expected dataset layout:
+
+```text
+ict_face_only/
+├── generic_neutral_mesh.obj
+└── shapes/
+    ├── browDown_L.obj
+    ├── ...
+    └── noseSneer_R.obj
+```
+
+---
+
 ## Usage
 
-Expects a dataset directory following the [ICT-FaceKit](https://github.com/ICT-VCL/ICT-FaceKit) layout (`generic_neutral_mesh.obj` + `shapes/*.obj` expression blendshapes):
+Expects a dataset directory prepared as above (or following the [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit) `generic_neutral_mesh.obj` + `shapes/*.obj` layout):
 
 ```bash
 # Run verification suite & export OBJ sweeps
@@ -86,6 +149,7 @@ Expects a dataset directory following the [ICT-FaceKit](https://github.com/ICT-V
   - `beta (pin)`: Eq. (5) pin constraint weight ($\beta$)
   - `Resolve lip collisions (Eq. 5 BVH)`: toggle BVH self-collision pass
   - `Exact collision equality (Dirichlet)` / `beta_col` / `col eps`: switch between exact equality constraints and soft penalty weight
+  - `Lip linear blend (526 verts)` / `lip weight (x1000)`: optional fixed 526-vertex lip soft linear-blend constraint ($\lambda = 1000 \cdot w_{\text{lip}}$)
   - `alpha (Eq. 2)`, `mu (Eq. 2)`: direct-manipulation temporal inertia and weight regularization
 
 ---

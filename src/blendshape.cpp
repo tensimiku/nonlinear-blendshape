@@ -129,6 +129,47 @@ std::vector<int> findLipCollisionTris(const TriMesh& mesh, const std::vector<cha
 }
 }  // namespace
 
+const std::vector<int>& NLBlendshape::legacyIctLipVerts() {
+  static const std::vector<int> kVerts = {
+      134,  135,  140,  141,  142,  145,  157,  158,  159,  160,  162,  163,  164,  165,  166,
+      168,  169,  170,  172,  173,  174,  175,  176,  178,  179,  180,  181,  182,  183,  186,
+      187,  188,  189,  190,  191,  195,  196,  197,  198,  203,  204,  205,  207,  208,  209,
+      213,  408,  409,  411,  456,  457,  458,  464,  465,  466,  467,  468,  469,  470,  500,
+      501,  502,  503,  504,  505,  506,  507,  508,  509,  510,  511,  512,  513,  514,  515,
+      516,  517,  518,  519,  741,  742,  743,  750,  751,  752,  753,  754,  760,  761,  762,
+      771,  935,  936,  937,  1403, 1404, 1405, 1406, 1407, 1408, 1409, 1460, 1461, 1462, 1463,
+      1464, 1465, 1466, 1467, 1468, 1469, 1470, 2204, 2205, 2206, 2207, 2208, 2209, 2210, 2375,
+      2376, 2378, 2381, 2382, 2383, 2386, 2398, 2399, 2401, 2403, 2404, 2405, 2406, 2407, 2409,
+      2411, 2413, 2414, 2415, 2416, 2417, 2419, 2420, 2421, 2422, 2424, 2427, 2428, 2429, 2430,
+      2431, 2436, 2437, 2438, 2439, 2444, 2445, 2446, 2450, 2454, 2649, 2650, 2697, 2698, 2699,
+      2707, 2708, 2709, 2710, 2711, 2741, 2742, 2743, 2744, 2745, 2746, 2747, 2748, 2751, 2752,
+      2753, 2754, 2755, 2756, 2757, 2758, 2759, 2760, 2982, 2983, 2984, 2991, 2992, 2993, 2994,
+      2995, 3617, 3618, 3619, 3620, 3621, 3622, 3623, 3675, 3676, 3677, 3678, 3679, 3680, 3681,
+      3682, 3683, 3684, 4396, 4397, 4398, 4399, 4400, 4401, 5548, 5551, 5552, 5556, 5557, 5561,
+      5562, 5563, 5564, 5565, 5572, 5582, 5583, 5585, 5595, 5596, 5597, 5598, 5599, 5601, 5616,
+      5617, 5618, 5619, 5620, 5621, 5622, 5623, 5625, 5642, 5643, 5644, 5645, 5646, 5647, 5648,
+      5649, 5650, 5651, 5652, 5653, 5668, 5669, 5670, 5671, 5672, 5673, 5674, 5675, 5676, 5677,
+      5678, 5679, 5680, 5681, 5698, 5699, 5700, 5701, 5702, 5703, 5704, 5705, 5706, 5707, 5708,
+      5723, 5724, 5725, 5726, 5727, 5728, 5729, 5730, 5731, 5732, 5733, 5734, 5748, 5749, 5750,
+      5751, 5752, 5753, 5754, 5755, 5757, 5770, 5771, 5772, 5773, 5774, 5775, 5778, 5789, 5790,
+      5794, 5795, 5808, 5889, 5890, 5891, 5892, 5893, 5894, 5895, 5896, 5897, 5898, 5899, 5900,
+      5901, 5909, 5910, 5911, 5912, 5913, 5914, 5915, 5916, 5917, 5918, 5919, 5920, 5921, 5926,
+      5927, 5928, 5929, 5930, 5988, 5989, 5990, 5991, 5992, 5993, 5994, 5995, 5996, 5997, 5998,
+      5999, 6000, 6001, 6053, 6054, 6056, 6057, 6061, 6062, 6066, 6067, 6068, 6069, 6070, 6087,
+      6088, 6101, 6103, 6104, 6118, 6121, 6122, 6123, 6124, 6126, 6127, 6128, 6145, 6146, 6147,
+      6148, 6149, 6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157, 6158, 6173, 6174, 6175, 6176,
+      6177, 6178, 6179, 6180, 6181, 6182, 6183, 6184, 6185, 6186, 6203, 6204, 6205, 6206, 6207,
+      6208, 6209, 6210, 6211, 6212, 6213, 6228, 6229, 6230, 6231, 6232, 6233, 6234, 6235, 6236,
+      6237, 6238, 6239, 6253, 6254, 6255, 6256, 6257, 6258, 6259, 6260, 6262, 6275, 6276, 6277,
+      6278, 6279, 6280, 6283, 6294, 6295, 6300, 6313, 6314, 6337, 6338, 6394, 6395, 6396, 6400,
+      6401, 6402, 6403, 6404, 6405, 6406, 6414, 6415, 6416, 6417, 6418, 6419, 6420, 6421, 6423,
+      6424, 6425, 6426, 6431, 6432, 6433, 6434, 6435, 6492, 6493, 6494, 6495, 6496, 6497, 6498,
+      6499, 6500, 6501, 6502, 6503, 6504, 6505, 6634, 6636, 6639, 6640, 6641, 6643, 6645, 6648,
+      6649, 6659, 6660, 6666, 6670, 6672, 6675, 6676, 6677, 6679, 6681, 6684, 6685, 6695, 6696,
+      6702};
+  return kVerts;
+}
+
 void NLBlendshape::polar(const Eigen::Matrix3d& A, Eigen::Matrix3d& R, Eigen::Matrix3d& S) {
   Eigen::JacobiSVD<Eigen::Matrix3d> svd(A, Eigen::ComputeFullU | Eigen::ComputeFullV);
   Eigen::Matrix3d U = svd.matrixU();
@@ -333,6 +374,9 @@ void NLBlendshape::init(const TriMesh& neutral,
   }
 
   collision_tris_ = findLipCollisionTris(neutral_, valid_, adj, 12);
+  if (linear_blend_verts_.empty() && N_ == 6706) {
+    linear_blend_verts_ = legacyIctLipVerts();
+  }
 
   buildG();
   H_base_ = Eigen::SparseMatrix<double>(G_.transpose() * G_);
@@ -374,12 +418,35 @@ void NLBlendshape::buildCandFactorize() {
     if (!comp_has_pin[c]) active_anchors_.push_back(comp_anchor_[c]);
   }
 
+  std::vector<char> pin_mask(static_cast<size_t>(N_), 0);
+  if (beta_ > 0.0) {
+    for (int v : pins_) pin_mask[static_cast<size_t>(v)] = 1;
+  }
+
+  active_linear_blend_verts_.clear();
+  if (!linear_blend_verts_.empty()) {
+    std::vector<char> lb_seen(static_cast<size_t>(N_), 0);
+    active_linear_blend_verts_.reserve(linear_blend_verts_.size());
+    for (int v : linear_blend_verts_) {
+      if (v < 0 || v >= N_) continue;
+      if (pin_mask[static_cast<size_t>(v)] || lb_seen[static_cast<size_t>(v)]) continue;
+      lb_seen[static_cast<size_t>(v)] = 1;
+      active_linear_blend_verts_.push_back(v);
+    }
+  }
+  const bool use_linear_blend =
+      linear_blend_enabled_ && linear_blend_weight_ > 0.0 && !active_linear_blend_verts_.empty();
+
   std::vector<Triplet> trips;
-  trips.reserve(pins_.size() + active_anchors_.size());
+  trips.reserve(pins_.size() + active_anchors_.size() +
+                (use_linear_blend ? active_linear_blend_verts_.size() : 0));
   if (beta_ > 0.0) {
     for (int v : pins_) trips.emplace_back(v, v, beta_);
   }
   for (int v : active_anchors_) trips.emplace_back(v, v, kAnchorBeta);
+  if (use_linear_blend) {
+    for (int v : active_linear_blend_verts_) trips.emplace_back(v, v, linear_blend_weight_);
+  }
 
   CtC_.resize(N_, N_);
   CtC_.setFromTriplets(trips.begin(), trips.end());
@@ -400,6 +467,30 @@ void NLBlendshape::setCollisionHandling(bool enabled, double eps, double beta_co
   collision_eps_ = std::max(0.0, eps);
   collision_beta_ = std::max(0.0, beta_col);
   collision_hard_ = hard_equality;
+}
+
+void NLBlendshape::setLinearBlendVerts(const std::vector<int>& verts) {
+  linear_blend_verts_ = verts;
+  if (has_factor_ && linear_blend_enabled_ && linear_blend_weight_ > 0.0) {
+    buildCandFactorize();
+  }
+}
+
+void NLBlendshape::setLinearBlend(bool enabled, double weight) {
+  const double new_weight = std::max(0.0, weight);
+  const bool changed =
+      (enabled != linear_blend_enabled_) || (enabled && new_weight != linear_blend_weight_);
+  linear_blend_enabled_ = enabled;
+  linear_blend_weight_ = new_weight;
+  if (has_factor_ && changed) buildCandFactorize();
+}
+
+void NLBlendshape::setLinearBlendEnabled(bool enabled) {
+  setLinearBlend(enabled, linear_blend_weight_);
+}
+
+void NLBlendshape::setLinearBlendWeight(double weight) {
+  setLinearBlend(linear_blend_enabled_, weight);
 }
 
 void NLBlendshape::setPins(const std::vector<int>& pins, const Eigen::MatrixXd& b, double beta) {
@@ -470,6 +561,14 @@ Eigen::MatrixXd NLBlendshape::nonlinear(const Eigen::VectorXd& w) const {
   last_collided_verts_ = 0;
   last_collided_pairs_ = 0;
 
+  const bool use_linear_blend =
+      linear_blend_enabled_ && linear_blend_weight_ > 0.0 && !active_linear_blend_verts_.empty();
+  const bool use_collision = collision_enabled_ && !collision_tris_.empty();
+  Eigen::MatrixXd X_lin;
+  if (use_linear_blend || use_collision) {
+    X_lin = linear(w);
+  }
+
   Eigen::MatrixXd T = featureTarget(w);
   Eigen::MatrixXd rhs = G_.transpose() * T;  // N x 3
 
@@ -482,12 +581,16 @@ Eigen::MatrixXd NLBlendshape::nonlinear(const Eigen::VectorXd& w) const {
     Eigen::Vector3d xv = neutral_.V[v] + B_.middleRows<3>(3 * v) * w;
     rhs.row(v) += kAnchorBeta * xv.transpose();
   }
+  if (use_linear_blend) {
+    for (int v : active_linear_blend_verts_) {
+      rhs.row(v) += linear_blend_weight_ * X_lin.col(v).transpose();
+    }
+  }
 
   Eigen::MatrixXd X = llt_->solve(rhs).transpose();  // 3 x N
 
   // EG2022 Sec. 3, Fig. 1: BVH lip-region self-collision detection + linear-blend equality constraints
-  if (collision_enabled_ && !collision_tris_.empty()) {
-    const Eigen::MatrixXd X_lin = linear(w);
+  if (use_collision) {
     const char* cf_env = std::getenv("NLBS_COLLISION_FILTER");
     const bool filter_by_lin = !(cf_env && std::string(cf_env) == "0");
     const bool exact_penetration = (collision_eps_ <= 0.0);
