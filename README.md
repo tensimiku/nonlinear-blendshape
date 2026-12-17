@@ -19,7 +19,7 @@ Given a neutral face mesh $`\mathbf{x}_0 \in \mathbb{R}^{3N}`$, blendshape delta
 Given pinned vertex displacements $`\mathbf{m}`$ from the neutral pose and previous-frame weights $`\mathbf{w}_0`$:
 
 $$
-\mathbf{w}^* = \arg\min_{0 \le \mathbf{w} \le 1} \lVert \bar{\mathbf{B}}\mathbf{w} - \mathbf{m} \rVert_2^2 + \alpha \lVert \mathbf{w} - \mathbf{w}_0 \rVert_2^2 + \mu \lVert \mathbf{w} \rVert_2^2, \qquad (\alpha = 0.1,\; \mu = 0.001)
+\mathbf{w}^* = \arg\min_{0 \le \mathbf{w} \le 1} \lVert \bar{\mathbf{B}}\mathbf{w} - \mathbf{m} \rVert_2^2 + \alpha \lVert \mathbf{w} - \mathbf{w}_0 \rVert_2^2 + \mu \lVert \mathbf{w} \rVert_2^2, \qquad (\alpha = 0.1,\quad \mu = 0.001)
 $$
 
 Solved via an unconstrained $`\mathrm{LDL}^\top`$ fast path and projected Gaussâ€“Seidel for the box constraints $`0 \le \mathbf{w} \le 1`$.
@@ -29,7 +29,7 @@ Solved via an unconstrained $`\mathrm{LDL}^\top`$ fast path and projected Gaussâ
 Each triangle's deformation gradient relative to neutral (using the perpendicular 4th-vertex augmentation) is polar-decomposed into rotation and stretch/shear ($`\mathbf{A}_{ij} = \mathbf{R}_{ij}\mathbf{S}_{ij}`$), and precomputed as $`\{\log \mathbf{R}_{ij};\, \mathbf{S}_{ij} - \mathbf{I}\}`$. At runtime, per-triangle target deformation gradients are blended non-linearly:
 
 $$
-\mathbf{T}_j(\mathbf{w}) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\bar{w}\mathbf{I} + \sum_{i=1}^{M} w_i \mathbf{S}_{ij}\right) = \exp\!\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\mathbf{I} + \sum_{i=1}^{M} w_i (\mathbf{S}_{ij} - \mathbf{I})\right)
+\mathbf{T}_j(\mathbf{w}) = \exp\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\bar{w}\mathbf{I} + \sum_{i=1}^{M} w_i \mathbf{S}_{ij}\right) = \exp\left(\sum_{i=1}^{M} w_i \log \mathbf{R}_{ij}\right) \cdot \left(\mathbf{I} + \sum_{i=1}^{M} w_i (\mathbf{S}_{ij} - \mathbf{I})\right)
 $$
 
 with $`\bar{w} = 1 - \sum_{i=1}^M w_i`$. Unlike iterative joint solvers, the final mesh vertices $`\mathbf{x}^*`$ are reconstructed in a **single linear solve**:
